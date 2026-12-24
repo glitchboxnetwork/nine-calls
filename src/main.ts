@@ -4,6 +4,7 @@ import "./style.css";
 import { bird, fog, island, storm } from "./art.ts";
 import * as board from "./board.ts";
 import { drawCard } from "./card.ts";
+import { gamepadActions } from "./gamepad.ts";
 import {
   BIRDS, ROUNDS, SITES, SITE_NAMES, makeGame, parseCode, randomCode, roundMs, say, score,
   type Result, type Round, type Site,
@@ -45,7 +46,7 @@ $("clouds").innerHTML = Array.from({ length: 6 }, (_, i) => `<span class="c${i}"
 $("pips").innerHTML = "<i></i>".repeat(ROUNDS);
 const pips = [...$("pips").children] as HTMLElement[];
 const touch = matchMedia("(pointer: coarse)").matches;
-const HINT = touch ? "Tap an island to call it" : "Click an island, or press 1, 2, 3";
+const HINT = touch ? "Tap an island to call it" : "Click, press 1–3; controller A starts, X/Y/B pick A/B/C";
 
 // ---------- screens ----------
 function go(next: Phase) {
@@ -176,8 +177,32 @@ function showBoard(mine?: board.Entry) {
 }
 
 // ---------- clock ----------
+const previousGamepadButtons = new Map<number, boolean[]>();
+
+function pollGamepads() {
+  if (typeof navigator.getGamepads !== "function") return;
+  const seen = new Set<number>();
+  for (const gamepad of navigator.getGamepads()) {
+    if (!gamepad) continue;
+    seen.add(gamepad.index);
+    const buttons = gamepad.buttons.map((button) => button.pressed);
+    const previous = previousGamepadButtons.get(gamepad.index) ?? [];
+    previousGamepadButtons.set(gamepad.index, buttons);
+    for (const action of gamepadActions(gamepad.mapping, buttons, previous)) {
+      if (action.kind === "start") {
+        if (phase === "title") start(linked ?? undefined);
+        else if (phase === "end") start();
+      } else if (phase === "calls") call(action.site);
+    }
+  }
+  for (const index of previousGamepadButtons.keys()) {
+    if (!seen.has(index)) previousGamepadButtons.delete(index);
+  }
+}
+
 function frame(now: number) {
   requestAnimationFrame(frame);
+  pollGamepads();
   const t = now - phaseStart;
   if (phase === "banner" && t > BANNER_MS[rounds[results.length]!.stage]!) listen();
   else if (phase === "reveal" && t > REVEAL_MS) afterReveal();
