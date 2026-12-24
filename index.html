@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nine Calls</title>
+<meta name="claude:search" content="A 70-second browser minigame about esports shotcalling. Four bird lookouts call out storms over three floating islands, and the player sends one shield to the island with the most storms, nine times. Bold flat illustration, keyboard or touch controls, score, streak and a local leaderboard.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Nine storm calls, three islands, one shield. A 70-second shotcalling game.">
+</head>
+<body>
+<div id="app" data-screen="title" data-stage="0">
+  <div id="clouds" aria-hidden="true"></div>
+
+  <header>
+    <div id="pips" aria-hidden="true"></div>
+    <p id="score"><b id="points">0</b> <span id="streak"></span></p>
+    <button id="mute" type="button" aria-pressed="false">Sound on</button>
+  </header>
+
+  <section id="intro">
+    <h1>Nine Calls</h1>
+    <p>Your lookouts call out storms. Send the one shield to the island with the most.</p>
+  </section>
+
+  <main id="field" aria-label="Islands"></main>
+
+  <div id="time" aria-hidden="true"><i></i></div>
+
+  <section id="comms">
+    <p id="bubble" aria-live="polite"></p>
+    <div id="birds" aria-hidden="true"></div>
+  </section>
+
+  <section id="start">
+    <button id="play" class="big" type="button">Play</button>
+    <p id="hint"></p>
+    <form id="join">
+      <label for="code">Got a friend's code?</label>
+      <input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7QX">
+      <button type="submit">Play it</button>
+    </form>
+    <p id="best"></p>
+  </section>
+
+  <section id="end" aria-label="Your result">
+    <canvas id="card" width="1080" height="1350" role="img"></canvas>
+    <div id="side">
+      <form id="sign">
+        <label for="initials">Sign the board</label>
+        <input id="initials" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC">
+        <button type="submit">Add</button>
+      </form>
+      <ol id="board"></ol>
+      <button id="again" class="big" type="button">Play again</button>
+      <div class="row">
+        <button id="same" type="button">Same calls again</button>
+        <button id="save" type="button">Save card</button>
+      </div>
+    </div>
+  </section>
+</div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
