@@ -47,10 +47,17 @@ $("clouds").innerHTML = Array.from({ length: 6 }, (_, i) => `<span class="c${i}"
 $("pips").innerHTML = "<i></i>".repeat(ROUNDS);
 const pips = [...$("pips").children] as HTMLElement[];
 const touch = matchMedia("(pointer: coarse)").matches;
-const HINT = touch ? "Tap an island to call it" : "Click, press 1–3; controller A starts, X/Y/B pick A/B/C";
+const BASE_HINT = touch ? "Tap an island to call it" : "Click an island, or press 1, 2, 3";
+let controllerConnected = false;
+
+function showHint() {
+  const controllerHint = controllerConnected ? " · Controller A starts; X/Y/B pick A/B/C" : "";
+  $("hint").textContent = `${BASE_HINT}${controllerHint}`;
+}
 
 // ---------- screens ----------
 function go(next: Phase) {
+  if (next === "title" || next === "end") sound.stopMusic();
   phase = next;
   phaseStart = performance.now();
   app.dataset.phase = next;
@@ -58,6 +65,7 @@ function go(next: Phase) {
 }
 
 function speak(text: string, from: number | null, jammed = false) {
+  sound.setMusicDucked(from !== null);
   bubble.textContent = text;
   bubble.classList.toggle("jammed", jammed);
   bubble.style.setProperty("--from", from === null ? "-1" : String(from));
@@ -87,7 +95,7 @@ function showTitle() {
   app.dataset.stage = "0";
   resetSites();
   speak("", null);
-  $("hint").textContent = HINT;
+  showHint();
   $<HTMLInputElement>("code").value = "";
   const top = board.load()[0];
   $("best").textContent = top ? `Top score: ${top.name}, ${top.points.toLocaleString("en")}` : "";
@@ -95,6 +103,7 @@ function showTitle() {
 
 function start(withCode?: string) {
   sound.unlock();
+  sound.startMusic();
   birdRow.removeAttribute("data-reaction");
   (document.activeElement as HTMLElement | null)?.blur(); // so 1, 2, 3 reach the game, not a text box
   code = withCode ?? randomCode();
@@ -115,6 +124,7 @@ function showPoints() {
 
 function prepare() {
   const r = rounds[results.length]!;
+  sound.setMusicStage(r.stage);
   birdRow.removeAttribute("data-reaction");
   resetSites();
   timeBar.style.transform = "scaleX(1)";
@@ -193,8 +203,10 @@ const previousGamepadButtons = new Map<number, boolean[]>();
 function pollGamepads() {
   if (typeof navigator.getGamepads !== "function") return;
   const seen = new Set<number>();
+  let connected = false;
   for (const gamepad of navigator.getGamepads()) {
     if (!gamepad) continue;
+    if (gamepad.connected && gamepad.mapping === "standard") connected = true;
     seen.add(gamepad.index);
     const buttons = gamepad.buttons.map((button) => button.pressed);
     const previous = previousGamepadButtons.get(gamepad.index) ?? [];
@@ -209,11 +221,16 @@ function pollGamepads() {
   for (const index of previousGamepadButtons.keys()) {
     if (!seen.has(index)) previousGamepadButtons.delete(index);
   }
+  if (connected !== controllerConnected) {
+    controllerConnected = connected;
+    if (phase === "title") showHint();
+  }
 }
 
 function frame(now: number) {
   requestAnimationFrame(frame);
   pollGamepads();
+  sound.updateMusic();
   const t = now - phaseStart;
   if (phase === "banner" && t > BANNER_MS[rounds[results.length]!.stage]!) listen();
   else if (phase === "reveal" && t > REVEAL_MS) afterReveal();
@@ -238,8 +255,13 @@ requestAnimationFrame(frame);
 // Pause the clock while the tab is hidden, so nobody loses a call they couldn't see.
 let hiddenAt = 0;
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) hiddenAt = performance.now();
-  else phaseStart += performance.now() - hiddenAt;
+  if (document.hidden) {
+    hiddenAt = performance.now();
+    sound.pauseAudio();
+  } else {
+    phaseStart += performance.now() - hiddenAt;
+    sound.resumeAudio();
+  }
 });
 
 // ---------- input ----------
