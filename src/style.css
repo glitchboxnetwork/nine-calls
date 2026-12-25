@@ -108,6 +108,32 @@ header { grid-row: 1; display: flex; align-items: center; gap: 16px; min-height:
 [data-screen="title"] .bird { opacity: 1; }
 [data-screen="title"] #birds { margin: 4px 0 14px; }
 [data-screen="title"] .bird svg { height: min(11vh, 110px, 20vw); }
+.bird--panic svg { transform-origin: 50% 70%; animation: panic-idle 1.8s ease-in-out infinite; }
+.bird--cheer svg { transform-origin: 50% 80%; animation: cheer-idle 2.4s ease-in-out infinite; }
+.bird--sleep svg { transform-origin: 50% 70%; animation: sleep-idle 4.8s ease-in-out infinite; }
+.bird--deadpan svg { transform-origin: 50% 70%; animation: deadpan-idle 6s ease-in-out infinite; }
+@keyframes panic-idle { 0%, 100% { rotate: 0deg; translate: 0 0; } 25% { rotate: 1.5deg; translate: 0 -2px; } 50% { rotate: -1.5deg; translate: 0 1px; } 75% { rotate: 1deg; translate: 0 -1px; } }
+@keyframes cheer-idle { 0%, 75%, 100% { translate: 0 0; scale: 1; } 82% { translate: 0 -5px; scale: 1.03; } 90% { translate: 0 0; scale: 1; } }
+@keyframes sleep-idle { 0%, 100% { rotate: 0deg; translate: 0 0; } 50% { rotate: -2deg; translate: 0 2px; } }
+@keyframes deadpan-idle { 0%, 30%, 70%, 100% { rotate: 0deg; translate: 0 0; } 45%, 55% { rotate: 1deg; translate: 1px 0; } }
+#birds[data-reaction="right"] .bird--panic svg { animation: panic-right .55s ease-out; }
+#birds[data-reaction="wrong"] .bird--panic svg { animation: panic-wrong .55s ease-in-out; }
+#birds[data-reaction="right"] .bird--cheer svg { animation: cheer-right .65s ease-out; }
+#birds[data-reaction="wrong"] .bird--cheer svg { animation: cheer-wrong .65s ease-in-out; }
+#birds[data-reaction="right"] .bird--sleep svg { animation: sleep-right .8s ease-in-out; }
+#birds[data-reaction="wrong"] .bird--sleep svg { animation: sleep-wrong .8s ease-in-out; }
+#birds[data-reaction="right"] .bird--deadpan svg { animation: deadpan-right .55s ease-in-out; }
+#birds[data-reaction="wrong"] .bird--deadpan svg { animation: deadpan-wrong .65s ease-in-out; }
+#birds[data-reaction="wrong"] .bird--deadpan .deadpan-blink-lid { animation: deadpan-blink .65s ease-in-out; }
+@keyframes panic-right { 0% { rotate: 0; translate: 0 0; } 45% { rotate: 5deg; translate: 0 -8px; } 100% { rotate: 0; translate: 0 0; } }
+@keyframes panic-wrong { 0%, 100% { rotate: 0; translate: 0 0; } 20%, 60% { rotate: -4deg; translate: -3px 0; } 40%, 80% { rotate: 4deg; translate: 3px 0; } }
+@keyframes cheer-right { 0%, 100% { translate: 0 0; scale: 1; } 35% { translate: 0 -15px; scale: 1.08; } 65% { translate: 0 2px; scale: .98; } }
+@keyframes cheer-wrong { 0%, 100% { rotate: 0; translate: 0 0; } 45%, 65% { rotate: 7deg; translate: 0 5px; } }
+@keyframes sleep-right { 0%, 100% { rotate: 0; translate: 0 0; } 40% { rotate: 5deg; translate: 0 4px; } 70% { rotate: -2deg; translate: 0 -3px; } }
+@keyframes sleep-wrong { 0%, 100% { rotate: 0; translate: 0 0; } 50% { rotate: 3deg; translate: 0 7px; } }
+@keyframes deadpan-right { 0%, 100% { rotate: 0; translate: 0 0; } 50% { rotate: -1deg; translate: 0 -2px; } }
+@keyframes deadpan-wrong { 0%, 100% { rotate: 0; translate: 0 0; } 50% { rotate: 2deg; translate: 2px 0; } }
+@keyframes deadpan-blink { 0%, 35%, 100% { opacity: 0; } 45%, 70% { opacity: 1; } }
 [data-screen="game"] :is(#intro, #start, #end), [data-screen="title"] #end { display: none; }
 
 /* result */
