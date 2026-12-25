@@ -19,6 +19,7 @@ const birdRow = $("birds");
 const timeBar = $("time").firstElementChild as HTMLElement;
 
 const REVEAL_MS = 1900;
+const BIRD_MOODS = ["panic", "cheer", "sleep", "deadpan"] as const;
 const BANNER_MS = [1700, 2300, 2900];
 const BANNERS = ["Most storms gets the shield", "Now the storms move", "Crackling line? Ignore that call"];
 const IDLE_MS = 60_000; // a finished screen goes back to the title for the next visitor
@@ -40,7 +41,7 @@ field.innerHTML = SITES.map(
     <span class="sky"><span class="storms"></span>${fog}</span>${island(s)}<b>${SITE_NAMES[s]}</b></button>`,
 ).join("");
 const sites = [...field.querySelectorAll<HTMLButtonElement>(".site")];
-birdRow.innerHTML = Array.from({ length: BIRDS }, (_, i) => `<span class="bird">${bird(i)}</span>`).join("");
+birdRow.innerHTML = Array.from({ length: BIRDS }, (_, i) => `<span class="bird bird--${BIRD_MOODS[i]}">${bird(i)}</span>`).join("");
 const birds = [...birdRow.children] as HTMLElement[];
 $("clouds").innerHTML = Array.from({ length: 6 }, (_, i) => `<span class="c${i}">${fog}</span>`).join("");
 $("pips").innerHTML = "<i></i>".repeat(ROUNDS);
@@ -67,6 +68,12 @@ function speak(text: string, from: number | null, jammed = false) {
   birds.forEach((b, i) => b.classList.toggle("talking", i === from));
 }
 
+function react(hit: boolean) {
+  birdRow.removeAttribute("data-reaction");
+  void birdRow.offsetWidth;
+  birdRow.dataset.reaction = hit ? "right" : "wrong";
+}
+
 function resetSites() {
   for (const s of sites) {
     s.className = "site";
@@ -76,6 +83,7 @@ function resetSites() {
 
 function showTitle() {
   go("title");
+  birdRow.removeAttribute("data-reaction");
   app.dataset.stage = "0";
   resetSites();
   speak("", null);
@@ -87,6 +95,7 @@ function showTitle() {
 
 function start(withCode?: string) {
   sound.unlock();
+  birdRow.removeAttribute("data-reaction");
   (document.activeElement as HTMLElement | null)?.blur(); // so 1, 2, 3 reach the game, not a text box
   code = withCode ?? randomCode();
   rounds = makeGame(code);
@@ -106,6 +115,7 @@ function showPoints() {
 
 function prepare() {
   const r = rounds[results.length]!;
+  birdRow.removeAttribute("data-reaction");
   resetSites();
   timeBar.style.transform = "scaleX(1)";
   app.dataset.stage = String(r.stage);
@@ -138,6 +148,7 @@ function call(pick: Site | null) {
     s.querySelector(".storms")!.innerHTML = storm.repeat(r.storms[i as Site]);
   });
   const where = SITE_NAMES[r.answer];
+  react(result.hit);
   if (result.hit) speak(`Good call! +${result.points}`, null);
   else speak(pick === null ? `Too slow, it was ${where}` : `It was ${where}`, null);
   if (result.hit) sound.hit(result.streak);

@@ -7,20 +7,35 @@ export const BIRD_COLOURS = [
   { body: "#a06bff", shade: "#7443d6" },
 ] as const;
 
+const BIRD_DETAILS = [
+  `<path d="M27 29l16 5" fill="none" stroke="#14234a" stroke-width="4" stroke-linecap="round"/>
+   <path d="M58 28c0 3-4 7-4 10a4 4 0 0 0 8 0c0-3-4-7-4-10z" fill="#9ff3ff" stroke="#14234a" stroke-width="2.5"/>`,
+  `<path d="M28 20C21 11 27 8 32 16C32 8 37 9 38 20z" fill="#ffc93c" stroke="#e79a1b" stroke-width="1.5"/>
+   <path d="M27 58Q38 67 49 58" fill="none" stroke="#14234a" stroke-width="3" stroke-linecap="round"/>
+   <ellipse cx="55" cy="68" rx="6" ry="3.5" fill="#ef7184"/>`,
+  `<path d="M27 48A11 11 0 0 1 49 48Z" fill="#0f8a86"/>
+   <path d="M27 48H49" fill="none" stroke="#14234a" stroke-width="2.5" stroke-linecap="round"/>
+   <path d="M93 27h10L93 37h10M108 11h6l-6 6h6" fill="none" stroke="#14234a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
+  `<path d="M28 29h16" fill="none" stroke="#14234a" stroke-width="4" stroke-linecap="round"/>
+   <path d="M28.8 42A11 11 0 0 1 47.2 42Z" fill="#7443d6"/>
+   <path d="M28.8 42H47.2" fill="none" stroke="#14234a" stroke-width="2.5" stroke-linecap="round"/>
+   <circle class="deadpan-blink-lid" cx="38" cy="48" r="11" fill="#7443d6" stroke="#14234a" stroke-width="2" opacity="0"/>`,
+] as const;
+
 export function bird(i: number): string {
   const c = BIRD_COLOURS[i]!;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="240" height="240">
   <path d="M88 84l28 6-10 8 6 10-34-8z" fill="${c.shade}"/>
   <path d="M44 104v12M62 104v12" stroke="#14234a" stroke-width="6" stroke-linecap="round"/>
-  <path d="M16 62C16 32 36 14 58 14s40 20 42 48-16 46-44 46-40-18-40-46z" fill="${c.body}"/>
+  <path d="M16 62C16 32 36 14 58 14s40 20 42 48-16 46-44 46-40-18-40-46z" fill="${c.body}" stroke="${c.shade}" stroke-width="${i === 1 ? 1.5 : 0}"/>
   <path d="M100 62c2 28-16 46-44 46-13 0-23-4-30-11 34 4 60-14 62-62 7 8 11 17 12 27z" fill="${c.shade}"/>
   <path d="M54 72c16-6 32 0 38 12-10 12-32 12-38-12z" fill="#14234a" opacity=".22"/>
   <path d="M20 54L0 62l21 9z" fill="#fff3d6"/><path d="M21 71L6 64l15-1z" fill="#e8c99a"/>
-  <circle cx="38" cy="48" r="11" fill="#fff"/><circle cx="35" cy="48" r="5.5" fill="#14234a"/>
+  <circle cx="38" cy="48" r="${i === 0 ? 12 : 11}" fill="#fff"/><circle cx="35" cy="48" r="${i === 0 ? 4.5 : 5.5}" fill="#14234a"/>
   <path d="M40 22C56 4 88 14 84 46" fill="none" stroke="#14234a" stroke-width="7" stroke-linecap="round"/>
   <rect x="68" y="40" width="22" height="28" rx="10" fill="#14234a"/><rect x="72" y="45" width="6" height="14" rx="3" fill="#5d74b8"/>
   <path d="M76 66C70 84 48 88 30 80" fill="none" stroke="#14234a" stroke-width="4" stroke-linecap="round"/>
-  <circle cx="29" cy="79" r="5" fill="#14234a"/></svg>`;
+  <circle cx="29" cy="79" r="5" fill="#14234a"/>${BIRD_DETAILS[i]}</svg>`;
 }
 
 const BUILDINGS = [
